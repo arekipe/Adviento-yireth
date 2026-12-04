@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24 Días Contigo - Calendario de Adviento</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Tipografías elegantes y románticas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome para iconos navideños y románticos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Canvas Confetti para celebraciones y el día 24 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Configuración de Tailwind y Estilos Personalizados -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        script: ['"Great Vibes"', 'cursive'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Quicksand"', 'sans-serif'],
+                    },
+                    colors: {
+                        roseSoft: '#FFF0F5',
+                        rosePastel: '#FFD1DC',
+                        roseVibrant: '#FF4D79',
+                        berryRed: '#C9184A',
+                        christmasRed: '#B91C1C',
+                        goldAccent: '#D4AF37',
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 8s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fondo degradado navideño romántico */
+        body {
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe3ea 45%, #ffd6e0 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Canvas de nieve y corazones en el fondo */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Diseño de Caja de Regalo con Cintas */
+        .gift-box {
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            overflow: hidden;
+        }
+
+        .gift-box:hover {
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 15px 30px -5px rgba(201, 24, 74, 0.25);
+        }
+
+        .gift-box:active {
+            transform: scale(0.97);
+        }
+
+        /* Cinta vertical y horizontal de regalo (cuando está cerrado) */
+        .gift-closed::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 16px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, rgba(255,255,255,0.25), rgba(255,255,255,0.65), rgba(255,255,255,0.25));
+            box-shadow: 0 0 8px rgba(0,0,0,0.08);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .gift-closed::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 16px;
+            transform: translateY(-50%);
+            background: linear-gradient(180deg, rgba(255,255,255,0.25), rgba(255,255,255,0.65), rgba(255,255,255,0.25));
+            box-shadow: 0 0 8px rgba(0,0,0,0.08);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Efecto de brillo dorado para el día 24 */
+        .day-24-glow {
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.5), inset 0 0 15px rgba(255, 255, 255, 0.4);
+            border: 2px solid #FDE047;
+        }
+
+        /* Animación de apertura de modal */
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-animate {
+            animation: modalPop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Estilo de ticket/cupón romántico */
+        .coupon-border {
+            background-image: radial-gradient(circle at 0 50%, transparent 12px, #fff 13px), 
+                              radial-gradient(circle at 100% 50%, transparent 12px, #fff 13px);
+            background-position: top left, top right;
+            background-size: 51% 100%;
+            background-repeat: no-repeat;
+        }
+
+        /* Barra de desplazamiento personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #ffe3ea;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff7597;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c9184a;
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 antialiased selection:bg-roseVibrant selection:text-white">
+
+    <!-- Canvas de fondo para nieve y corazones flotantes -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Contenedor Principal -->
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        
+        <!-- Encabezado Romántico -->
+        <header class="text-center mb-10 sm:mb-14">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-sm border border-pink-200 shadow-sm text-berryRed text-xs sm:text-sm font-semibold tracking-wider uppercase mb-4 animate-float">
+                <i class="fa-solid fa-heart text-roseVibrant"></i>
+                <span>Edición Especial Navidad</span>
+                <i class="fa-solid fa-snowflake text-pink-400"></i>
+            </div>
+            
+            <h1 id="mainTitle" class="font-script text-5xl sm:text-7xl text-berryRed drop-shadow-sm mb-3">
+                24 Días Contigo
+            </h1>
+            
+            <p id="subTitle" class="font-serif italic text-lg sm:text-xl text-rose-900/80 max-w-2xl mx-auto leading-relaxed">
+                Cada día hasta Navidad guarda una pequeña sorpresa, un recuerdo o una promesa hecha especialmente para ti, mi amor.
+            </p>
+
+            <!-- Barra de Progreso de Regalos Abiertos -->
+            <div class="mt-6 max-w-md mx-auto bg-white/70 backdrop-blur-md p-3.5 rounded-2xl border border-pink-200/80 shadow-sm">
+                <div class="flex justify-between text-xs sm:text-sm font-semibold text-berryRed mb-1.5">
+                    <span><i class="fa-solid fa-gift mr-1"></i> Sorpresas descubiertas</span>
+                    <span id="progressText">0 / 24</span>
+                </div>
+                <div class="w-full bg-pink-100 rounded-full h-2.5 overflow-hidden">
+                    <div id="progressBar" class="bg-gradient-to-r from-roseVibrant to-christmasRed h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Cuadrícula del Calendario de Adviento (24 Días) -->
+        <main>
+            <div id="calendarGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
+                <!-- Las 24 tarjetas se generan dinámicamente desde JavaScript -->
+            </div>
+        </main>
+
+        <!-- Pie de página y Controles Discretos -->
+        <footer class="mt-16 pt-8 border-t border-pink-200/70 text-center">
+            <p class="font-script text-3xl text-berryRed mb-2">Con todo mi amor, para siempre</p>
+            <p class="text-xs text-rose-800/60 mb-6">Hecho especialmente para hacer sonreír a la persona más especial de mi vida ✨</p>
+            
+            <!-- Botones de control para pruebas o reinicio -->
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="openAllPreview()" class="px-4 py-2 rounded-full bg-white/80 hover:bg-white text-berryRed text-xs font-semibold border border-pink-200 shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-eye"></i> Vista previa (Abrir todos)
+                </button>
+                <button onclick="confirmReset()" class="px-4 py-2 rounded-full bg-white/60 hover:bg-white text-gray-600 hover:text-christmasRed text-xs font-semibold border border-pink-200/60 shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-left"></i> Reiniciar calendario
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- MODAL EMERGENTE PARA MOSTRAR EL REGALO DEL DÍA -->
+    <div id="giftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-rose-950/50 backdrop-blur-sm transition-opacity">
+        <div id="modalCard" class="relative w-full max-w-lg bg-gradient-to-b from-white via-roseSoft to-pink-50 rounded-3xl shadow-2xl border-2 border-pink-200 overflow-hidden modal-animate">
+            
+            <!-- Decoración superior del modal -->
+            <div id="modalHeaderBanner" class="bg-gradient-to-r from-berryRed via-roseVibrant to-christmasRed p-5 text-white text-center relative">
+                <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <span id="modalDayBadge" class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold tracking-widest uppercase mb-1">
+                    Día 1 de Diciembre
+                </span>
+                <h2 id="modalCategory" class="font-script text-3xl sm:text-4xl drop-shadow">
+                    Vale Romántico
+                </h2>
+            </div>
+
+            <!-- Contenido del Regalo -->
+            <div class="p-6 sm:p-8 text-center">
+                <!-- Icono grande animado -->
+                <div id="modalIconContainer" class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-white shadow-md border border-pink-100 flex items-center justify-center text-4xl text-roseVibrant animate-float">
+                    <i id="modalIcon" class="fa-solid fa-heart"></i>
+                </div>
+
+                <!-- Título del Regalo -->
+                <h3 id="modalTitle" class="font-serif text-2xl font-bold text-gray-800 mb-3">
+                    Título del Regalo
+                </h3>
+
+                <!-- Tarjeta / Cupón interior -->
+                <div class="bg-white/90 rounded-2xl p-5 border border-dashed border-roseVibrant/50 shadow-inner mb-6 relative">
+                    <p id="modalDescription" class="text-gray-700 text-sm sm:text-base leading-relaxed whitespace-pre-line">
+                        Descripción detallada del regalo...
+                    </p>
+                    
+                    <!-- Sección especial para Música (oculta por defecto) -->
+                    <div id="musicPlayerBox" class="hidden mt-4 pt-4 border-t border-pink-100">
+                        <div class="flex items-center gap-3 bg-roseSoft p-3 rounded-xl border border-pink-200">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-berryRed to-roseVibrant text-white flex items-center justify-center shadow animate-spin-slow shrink-0">
+                                <i class="fa-solid fa-compact-disc text-2xl"></i>
+                            </div>
+                            <div class="text-left overflow-hidden flex-1">
+                                <p id="songTitle" class="font-bold text-sm text-gray-800 truncate">Nuestra Canción</p>
+                                <p id="songArtist" class="text-xs text-berryRed truncate">Artista Especial</p>
+                            </div>
+                            <a id="songLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-roseVibrant hover:bg-berryRed text-white text-xs font-bold shadow transition shrink-0 flex items-center gap-1.5">
+                                <i class="fa-solid fa-play"></i> Escuchar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón de Acción (Canjear / Guardar Recuerdo) -->
+                <button id="redeemBtn" onclick="redeemGift()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-roseVibrant to-christmasRed hover:from-berryRed hover:to-red-800 text-white font-bold text-base shadow-lg shadow-roseVibrant/30 transform transition active:scale-95 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-heart"></i>
+                    <span id="redeemBtnText">¡Canjear este regalo!</span>
+                </button>
+
+                <!-- Mensaje de confirmación al canjear -->
+                <div id="redeemedConfirmation" class="hidden mt-3 py-2 px-4 rounded-xl bg-pink-100/80 text-berryRed text-xs sm:text-sm font-semibold animate-pulse">
+                    <i class="fa-solid fa-circle-check mr-1"></i> ¡Regalo guardado en tu corazón! Tómale captura y mándamela 💕
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO PARA REINICIAR (Sin usar confirm() nativo) -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-rose-950/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-pink-200 modal-animate">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-red-100 text-christmasRed flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-gift"></i>
+            </div>
+            <h3 class="font-serif text-xl font-bold text-gray-800 mb-2">¿Cerrar todas las cajitas?</h3>
+            <p class="text-sm text-gray-600 mb-6">Esto volverá a envolver todos los regalos del calendario para que puedas abrirlos desde cero.</p>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm transition">
+                    Cancelar
+                </button>
+                <button onclick="executeReset()" class="flex-1 py-2.5 rounded-xl bg-christmasRed hover:bg-red-800 text-white font-semibold text-sm shadow transition">
+                    Sí, reiniciar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LÓGICA DE JAVASCRIPT -->
+    <script>
+        /**
+         * ============================================================================
+         * ZONA DE PERSONALIZACIÓN (¡EDITA AQUÍ LOS REGALOS PARA TU NOVIA!)
+         * ============================================================================
+         * Puedes cambiar el título, la categoría, el mensaje, el icono o el botón.
+         * Iconos disponibles (FontAwesome): 'fa-utensils', 'fa-film', 'fa-music', 
+         * 'fa-heart', 'fa-mug-hot', 'fa-star', 'fa-spa', 'fa-ice-cream', 'fa-gift', etc.
+         */
+        const PERSONALIZATION = {
+            tituloPrincipal: "24 Días Contigo",
+            subtitulo: "Cada cajita guarda un pedacito de mi amor, un plan juntos o un recuerdo especial esperando por ti, mi vida."
+        };
+
+        const ADVENT_GIFTS = [
+            {
+                day: 1,
+                category: "brownie de azucar",
+                title: "Brownie de azucar",
+                description: "Hoy empieza nuestra cuenta regresiva hacia Navidad. Este cupon te da derecho a 1 brownie  de azucar (tu favorito ♥).",
+                icon: "fa-mug-hot",
+                buttonText: "¡Canjear brownie!",
+                boxColor: "from-roseVibrant to-berryRed"
+            },
+            {
+                day: 2,
+                category: "Nota de Amor",
+                title: "Por qué eres mi persona favorita",
+                description: "Desde que llegaste a mi vida, todos los días tienen un brillo distinto. Amo tu risa, tu forma de ver el mundo y cómo haces que cualquier lugar se sienta como hogar.",
+                icon: "fa-envelope-open-heart",
+                buttonText: "Guardar en mi corazón",
+                boxColor: "from-pink-400 to-roseVibrant"
+            },
+            {
+                day: 3,
+                category: "Plan de helado",
+                title: "Salida a comer el helado",
+                description: "Vale por una salida a comer el helado que tu quieras.",
+                icon: "fa-tree",
+                buttonText: "¡Acepto la cita!",
+                boxColor: "from-christmasRed to-berryRed"
+            },
+            {
+                day: 4,
+                category: "Cupon dulce o hojaldrado",
+                title: "Antojo de postre o valido por 5 mil de pan hojaldrado",
+                description: "No importa la hora ni el clima: hoy tú eliges tu postre, helado o dulce favorito y yo me encargo de llevártelo o en su defecto 5 mil de pan hojaldrado, el pan que mas te gusta.",
+                icon: "fa-ice-cream",
+                buttonText: "¡Canjear antojo!",
+                boxColor: "from-rose-400 to-pink-600"
+            },
+            {
+                day: 5,
+                category: "Nuestra Música",
+                title: "La canción que me recuerda a ti",
+                description: "Cada vez que suena esta melodía, es imposible no pensar en ti y sonreír. Dale play y báilala conmigo.",
+                icon: "fa-music",
+                buttonText: "Guardar canción",
+                boxColor: "from-berryRed to-red-700",
+                // Puedes editar aquí el enlace de Spotify o YouTube de su canción favorita
+                music: {
+                    title: "Nuestra Canción Especial",
+                    artist: "Haz clic para escucharla juntos",
+                    url: "https://open.spotify.com/track/1gQxoBZiyLK5hRLLoBg89x?si=3808a9c96ea34535" // <-- Pon aquí el link de Spotify o YouTube
+                }
+            },
+            {
+                day: 6,
+                category: "Cupon de Relax",
+                title: "Sesión de masajes sin límite de tiempo",
+                description: "Vale por un masaje relajante en espalda, cuello y pies, con música suave y toda mi atención solo para consentirte.",
+                icon: "fa-spa",
+                buttonText: "¡Canjear masaje!",
+                boxColor: "from-pink-500 to-rose-600"
+            },
+            {
+                day: 7,
+                category: "Tarde de Cine",
+                title: "Maratón de películas navideñas",
+                description: "Mantas, palomitas, abrazos y tú tienes el control  absoluto para elegir las películas que veremos hoy. Ademas, un regalo muy especial un cuadro de nosotros dos, de nuestro primer viaje, un recuerdo plasmado para simpre, FELIZ MES CIELITO ♥.",
+                icon: "fa-film",
+                buttonText: "¡Preparar palomitas!",
+                boxColor: "from-roseVibrant to-christmasRed"
+            },
+            {
+                day: 8,
+                category: "Recuerdo Especial",
+                title: "Nuestro primer momento juntos",
+                description: "Hoy quiero recordarte lo nervioso y feliz que estuve cuando empezamos nuestra historia. Sin duda, la mejor decisión de mi vida, aquel 15 de julio del 2026.",
+                icon: "fa-camera-retro",
+                buttonText: "Guardar recuerdo",
+                boxColor: "from-pink-400 to-berryRed"
+            },
+            {
+                day: 9,
+                category: "Cupon  Gastronómico",
+                title: "Salida a comer empanaditas",
+                description: "hoy te invito a comer empanaditas y como no recordar el lugar en el cual nos vimos por primera vez.",
+                icon: "fa-utensils",
+                buttonText: "¡Canjear empanada!",
+                boxColor: "from-christmasRed to-rose-700"
+            },
+            {
+                day: 10,
+                category: "10 Razones",
+                title: "10 cosas que amo de ti",
+                description: "1. Tu sonrisa.\n2. Tus abrazos que curan todo.\n3. Tu mirada.\n4. Tus crespos.\n5. Cómo me apoyas.\n6. Tu sentido del humor.\n7. Tu voz.\n8. Tenerte en mi vida.\n9. Tus ojos.\n10. Que seas tú.",
+                icon: "fa-list-ol",
+                buttonText: "Guardar lista de amor",
+                boxColor: "from-rose-500 to-pink-600"
+            },
+            {
+                day: 11,
+                category: "10 Razones de Amor",
+                title: "10 cosas que extraño de ti hoy",
+                description: "1. Tu sonrisa que ilumina todo.\n2. Tus abrazos que son mi lugar seguro.\n3. El brillo de tu mirada.\n4. Escuchar tu voz.\n5. Tomarte de la mano.\n6. Tu sentido del humor.\n7. Nuestras pláticas eternas.\n8. Tu ternura.\n9. Tu forma de cuidarme.\n10. Simplemente tenerte cerca.",
+                icon: "fa-heart-pulse",
+                buttonText: "Guardar en mi corazón",
+                boxColor: "from-berryRed to-roseVibrant"
+            },
+            {
+                day: 12,
+                category: "Canción para Extrañarnos",
+                title: "Escúchala cuando me extrañes",
+                description: "Mientras estoy fuera de la ciudad, quiero que esta canción te abrace por mí. Cierra los ojos, dale play y siente que estoy ahí contigo tomándote de la mano.",
+                icon: "fa-headphones",
+                buttonText: "Guardar canción",
+                boxColor: "from-pink-500 to-christmasRed",
+                
+                music: {
+                    title: "Para cuando esté lejos de ti",
+                    artist: "Dale play para sentirnos cerquita",
+                    url: "https://open.spotify.com/track/0RayTAbupCL4o2F54f9tCP?si=029025aca8ba48c3" // <-- Pon aquí el link de Spotify o YouTube
+                }
+            },
+            {
+                day: 13,
+                category: "Carta de Amor",
+                title: "Lo que más amo de nuestra historia",
+                description: "A veces la distancia nos recuerda lo valioso que es tener a alguien como tú en la vida. Gracias por ser mi compañera, mi mejor amiga y el amor de mi vida.\n\nNo importa dónde esté, mi hogar siempre será donde estés tú.",
+                icon: "fa-envelope-open-text",
+                buttonText: "Guardar carta",
+                boxColor: "from-roseVibrant to-pink-600"
+            },
+            {
+                day: 14,
+                category: "Cuenta Regresiva",
+                title: "¡Ya falta nada para volver a abrazarte!",
+                description: "Hoy se acaban los días lejos de la ciudad y lo único en lo que pienso es en correr a darte el abrazo más fuerte del mundo.\n\nPrepárate, porque apenas regrese voy a llenarte de besos y a recuperar cada segundo sin ti.",
+                icon: "fa-feather-pointed",
+                buttonText: "¡Te espero con ansias!",
+                boxColor: "from-christmasRed to-berryRed"
+            },
+            {
+                day: 15,
+                category: "Cupon de Mimos",
+                title: "100 besos y un abrazo infinito",
+                description: "Este cupón es canjeable en cualquier momento por una lluvia de besos y un abrazo de esos que detienen el tiempo.",
+                icon: "fa-heart",
+                buttonText: "¡Cobrar ahora!",
+                boxColor: "from-pink-400 to-roseVibrant"
+            },
+            {
+                day: 16,
+                category: "Noche de Juegos",
+                title: "Reto de juegos de mesa o cartas",
+                description: "Una noche divertida jugando juntos. El que pierda prepara la cena o da un masaje de 15 minutos.",
+                icon: "fa-dice",
+                buttonText: "¡Acepto el reto!",
+                boxColor: "from-rose-500 to-berryRed"
+            },
+            {
+                day: 17,
+                category: "Cupon de para ver luces",
+                title: "Salida en familia",
+                description: "Este cupon es canjeable por una salida a ver luces, el lugar los evaluaremos entre todos",
+                icon: "fa-wand-magic-sparkles",
+                buttonText: "¡Canjear salida!",
+                boxColor: "from-berryRed to-pink-600"
+            },
+            {
+                day: 18,
+                category: "",
+                title: "Cupon para jugar videojuegos",
+                description: "Este cupon es valido para un ratico juntos jugando videojuegos.",
+                icon: "fa-car-side",
+                buttonText: "¡Game over!",
+                boxColor: "from-christmasRed to-roseVibrant"
+            },
+            {
+                day: 19,
+                category: "Detalle Fotográfico",
+                title: "Sesión de fotos juntos",
+                description: "Hoy nos tomamos muchas fotos bonitas y divertidas juntos para guardar más recuerdos de esta Navidad.",
+                icon: "fa-camera",
+                buttonText: "¡Listos para posar!",
+                boxColor: "from-pink-500 to-berryRed"
+            },
+            {
+                day: 20,
+                category: "Cupon Gastronomico",
+                title: "Cupon para cocinar juntos ",
+                description: "Cupon para hacer unas onces muy ricas en casa juntos o un postre.",
+                icon: "fa-mug-saucer",
+                buttonText: "¡Canjear cupon!",
+                boxColor: "from-roseVibrant to-red-700"
+            },
+            {
+                day: 21,
+                category: "Noche de Estrellas",
+                title: "Pedir deseos juntos",
+                description: "Busquemos un lugar tranquilo para mirar el cielo nocturno y pedir nuestros deseos para el año que está por comenzar.",
+                icon: "fa-star",
+                buttonText: "Guardar deseo",
+                boxColor: "from-berryRed to-christmasRed"
+            },
+            {
+                day: 22,
+                category: "Cupon galletas",
+                title: "Galletas navideñas",
+                description: "hoy Comeremos galletas Navideñas hechas por nosotros o de el super, tu escoges",
+                icon: "fa-fire-burner",
+                buttonText: "¡Redimir Cupon!",
+                boxColor: "from-pink-400 to-christmasRed"
+            },
+            {
+                day: 23,
+                category: "Víspera de Nochebuena",
+                title: "Intercambio de cartas de Año Nuevo",
+                description: "Escribamos nuestros propósitos y sueños como pareja para el próximo año, para leerlos juntos la próxima Navidad.",
+                icon: "fa-champagne-glasses",
+                buttonText: "¡Brindar por nosotros!",
+                boxColor: "from-rose-500 to-red-700"
+            },
+            {
+                day: 24,
+                category: "¡Feliz Navidad, Mi Amor!",
+                title: "Mi mejor regalo siempre serás tú",
+                description: "Llegamos al día 24, pero mi regalo favorito no está debajo del árbol: eres tú, tu amor, tu compañía y cada segundo que compartimos.\n\nGracias por hacer de este año algo mágico. Te amo con toda mi alma, hoy, esta Navidad y siempre. ¡Feliz Navidad, mi vida!, Por otro lado, encontraras en el regalo que te di unos airpods pro, para que puedas escuchar tu musica favorita siempre que no estes en casa y seas feliz.",
+                icon: "fa-gift",
+                buttonText: "¡Te amo infinito!",
+                boxColor: "from-christmasRed via-berryRed to-roseVibrant",
+                isSpecial24: true
+            }
+        ];
+
+        // ============================================================================
+        // ESTADO DE LA APLICACIÓN Y LOCALSTORAGE
+        // ============================================================================
+        const STORAGE_KEY = 'romantic_advent_opened_days_v1';
+        const REDEEMED_KEY = 'romantic_advent_redeemed_days_v1';
+
+        let openedDays = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        let redeemedDays = JSON.parse(localStorage.getItem(REDEEMED_KEY)) || [];
+        let currentActiveDay = null;
+
+        // Inicializar textos personalizados
+        document.getElementById('mainTitle').textContent = PERSONALIZATION.tituloPrincipal;
+        document.getElementById('subTitle').textContent = PERSONALIZATION.subtitulo;
+
+        // ============================================================================
+        // RENDERIZADO DE LA CUADRÍCULA DE 24 REGALOS
+        // ============================================================================
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            ADVENT_GIFTS.forEach((gift) => {
+                const isOpened = openedDays.includes(gift.day);
+                const isRedeemed = redeemedDays.includes(gift.day);
+                const is24 = gift.day === 24;
+
+                const card = document.createElement('button');
+                card.onclick = () => openGift(gift.day);
+                
+                // Clases dinámicas según si está abierto, cerrado o es el día 24
+                let baseClasses = `gift-box group relative rounded-2xl p-4 h-36 sm:h-44 flex flex-col items-center justify-center text-center cursor-pointer select-none shadow-md `;
+                
+                if (isOpened) {
+                    // Estilo cuando la caja ya fue abierta
+                    baseClasses += `bg-white/95 border-2 ${is24 ? 'border-amber-400 day-24-glow' : 'border-pink-300'} text-gray-800`;
+                } else {
+                    // Estilo de paquete de regalo cerrado con lazos
+                    baseClasses += `gift-closed bg-gradient-to-br ${gift.boxColor} text-white ${is24 ? 'day-24-glow ring-2 ring-yellow-300' : ''}`;
+                }
+
+                card.className = baseClasses;
+
+                if (isOpened) {
+                    // Contenido visible de tarjeta abierta
+                    card.innerHTML = `
+                        <span class="absolute top-2.5 left-3 text-xs font-bold px-2 py-0.5 rounded-full ${is24 ? 'bg-amber-100 text-amber-800' : 'bg-pink-100 text-berryRed'}">
+                            Día ${gift.day}
+                        </span>
+                        ${isRedeemed ? '<span class="absolute top-2.5 right-3 text-roseVibrant text-sm" title="Canjeado"><i class="fa-solid fa-heart"></i></span>' : ''}
+                        <div class="w-11 h-11 rounded-xl bg-roseSoft text-roseVibrant flex items-center justify-center text-xl mb-2 mt-2 group-hover:scale-110 transition">
+                            <i class="fa-solid ${gift.icon}"></i>
+                        </div>
+                        <p class="font-serif font-bold text-xs sm:text-sm text-gray-800 line-clamp-2 px-1">
+                            ${gift.title}
+                        </p>
+                    `;
+                } else {
+                    // Contenido de caja de regalo cerrada con moño superior
+                    card.innerHTML = `
+                        <!-- Moño decorativo superior -->
+                        <div class="relative z-10 flex flex-col items-center">
+                            <div class="text-white/90 text-lg sm:text-xl mb-1 drop-shadow group-hover:scale-125 transition-transform">
+                                <i class="fa-solid ${is24 ? 'fa-crown text-yellow-200' : 'fa-ribbon'}"></i>
+                            </div>
+                            <span class="font-serif font-bold text-3xl sm:text-4xl tracking-tight drop-shadow-md">
+                                ${gift.day}
+                            </span>
+                            <span class="text-[10px] sm:text-xs uppercase tracking-widest font-semibold text-white/90 mt-1 bg-black/15 px-2.5 py-0.5 rounded-full backdrop-blur-xs">
+                                ${is24 ? 'Gran Final' : 'Abrir'}
+                            </span>
+                        </div>
+                    `;
+                }
+
+                grid.appendChild(card);
+            });
+
+            updateProgress();
+        }
+
+        // Actualizar barra de progreso
+        function updateProgress() {
+            const count = openedDays.length;
+            const percentage = Math.round((count / 24) * 100);
+            document.getElementById('progressText').textContent = `${count} / 24`;
+            document.getElementById('progressBar').style.width = `${percentage}%`;
+        }
+
+        // ============================================================================
+        // INTERACCIÓN AL ABRIR UN REGALO
+        // ============================================================================
+        function openGift(day) {
+            const gift = ADVENT_GIFTS.find(g => g.day === day);
+            if (!gift) return;
+
+            currentActiveDay = day;
+            const firstTimeOpening = !openedDays.includes(day);
+
+            // Guardar en localStorage si es la primera vez que se abre
+            if (firstTimeOpening) {
+                openedDays.push(day);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(openedDays));
+                renderCalendar();
+            }
+
+            // Rellenar datos del Modal
+            document.getElementById('modalDayBadge').textContent = `Día ${gift.day} de Diciembre`;
+            document.getElementById('modalCategory').textContent = gift.category;
+            document.getElementById('modalIcon').className = `fa-solid ${gift.icon}`;
+            document.getElementById('modalTitle').textContent = gift.title;
+            document.getElementById('modalDescription').textContent = gift.description;
+            document.getElementById('redeemBtnText').textContent = gift.buttonText || '¡Canjear este regalo!';
+
+            // Configurar estilo especial si es el día 24
+            const banner = document.getElementById('modalHeaderBanner');
+            if (gift.isSpecial24) {
+                banner.className = "bg-gradient-to-r from-red-700 via-roseVibrant to-amber-500 p-6 text-white text-center relative";
+            } else {
+                banner.className = "bg-gradient-to-r from-berryRed via-roseVibrant to-christmasRed p-5 text-white text-center relative";
+            }
+
+            // Mostrar u ocultar reproductor de música si el día tiene canción
+            const musicBox = document.getElementById('musicPlayerBox');
+            if (gift.music) {
+                musicBox.classList.remove('hidden');
+                document.getElementById('songTitle').textContent = gift.music.title;
+                document.getElementById('songArtist').textContent = gift.music.artist;
+                document.getElementById('songLink').href = gift.music.url;
+            } else {
+                musicBox.classList.add('hidden');
+            }
+
+            // Estado del botón de canje
+            const confirmMsg = document.getElementById('redeemedConfirmation');
+            if (redeemedDays.includes(day)) {
+                confirmMsg.classList.remove('hidden');
+            } else {
+                confirmMsg.classList.add('hidden');
+            }
+
+            // Mostrar Modal
+            const modal = document.getElementById('giftModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // Efecto de confeti al abrir por primera vez o en el Día 24
+            if (gift.isSpecial24) {
+                launchGrandConfetti();
+            } else if (firstTimeOpening) {
+                launchHeartConfetti();
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('giftModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Cerrar modal al hacer clic fuera de la tarjeta
+        document.getElementById('giftModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // ============================================================================
+        // CANJEAR REGALO Y CELEBRACIÓN
+        // ============================================================================
+        function redeemGift() {
+            if (!currentActiveDay) return;
+
+            if (!redeemedDays.includes(currentActiveDay)) {
+                redeemedDays.push(currentActiveDay);
+                localStorage.setItem(REDEEMED_KEY, JSON.stringify(redeemedDays));
+                renderCalendar();
+            }
+
+            document.getElementById('redeemedConfirmation').classList.remove('hidden');
+            launchHeartConfetti();
+        }
+
+        // ============================================================================
+        // CONTROLES DE VISTA PREVIA Y REINICIO
+        // ============================================================================
+        function openAllPreview() {
+            openedDays = ADVENT_GIFTS.map(g => g.day);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(openedDays));
+            renderCalendar();
+            launchHeartConfetti();
+        }
+
+        function confirmReset() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeReset() {
+            openedDays = [];
+            redeemedDays = [];
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(REDEEMED_KEY);
+            closeResetModal();
+            renderCalendar();
+        }
+
+        // ============================================================================
+        // EFECTOS DE CONFETI Y CORAZONES
+        // ============================================================================
+        function launchHeartConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 55,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#FF4D79', '#C9184A', '#FFD1DC', '#FFFFFF', '#D4AF37']
+                });
+            }
+        }
+
+        function launchGrandConfetti() {
+            if (typeof confetti === 'function') {
+                const duration = 3 * 1000;
+                const end = Date.now() + duration;
+
+                (function frame() {
+                    confetti({
+                        particleCount: 6,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 },
+                        colors: ['#FF4D79', '#C9184A', '#FFD700', '#FFFFFF']
+                    });
+                    confetti({
+                        particleCount: 6,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 },
+                        colors: ['#FF4D79', '#C9184A', '#FFD700', '#FFFFFF']
+                    });
+
+                    if (Date.now() < end) {
+                        requestAnimationFrame(frame);
+                    }
+                }());
+            }
+        }
+
+        // ============================================================================
+        // ANIMACIÓN DE NIEVE Y CORAZONES SUAVES EN EL FONDO (CANVAS)
+        // ============================================================================
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles;
+
+        function initCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            particles = [];
+
+            const particleCount = Math.min(Math.floor(width / 18), 65);
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 6 + 3,
+                    speedY: Math.random() * 1 + 0.4,
+                    speedX: Math.random() * 0.6 - 0.3,
+                    isHeart: Math.random() > 0.65, // 35% corazones rosados, 65% copos de nieve blancos
+                    opacity: Math.random() * 0.5 + 0.3
+                });
+            }
+        }
+
+        function drawHeart(x, y, size, opacity) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.translate(x, y);
+            ctx.fillStyle = `rgba(255, 77, 121, ${opacity})`;
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.4, 0, size);
+            ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.4, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, width, height);
+
+            particles.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+
+                if (p.y > height) {
+                    p.y = -10;
+                    p.x = Math.random() * width;
+                }
+                if (p.x > width) p.x = 0;
+                if (p.x < 0) p.x = width;
+
+                if (p.isHeart) {
+                    drawHeart(p.x, p.y, p.size * 1.6, p.opacity);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${p.opacity + 0.2})`;
+                    ctx.fill();
+                }
+            });
+
+            requestAnimationFrame(animateSnow);
+        }
+
+        window.addEventListener('resize', initCanvas);
+
+        // Iniciar aplicación al cargar la página
+        window.onload = function() {
+            initCanvas();
+            animateSnow();
+            renderCalendar();
+        };
+    </script>
+</body>
+</html>
